@@ -16,6 +16,10 @@ func loadCSS() {
 		screen := gdk.ScreenGetDefault()
 		gtk.StyleContextAddProviderForScreen(screen, cssProvider, uint(gtk.STYLE_PROVIDER_PRIORITY_APPLICATION))
 	}
+	expressive := ""
+	if config.Expressive() {
+		expressive = config.ExpressiveCSS
+	}
 	cssProvider.LoadFromData(config.GetCSS() + fmt.Sprintf(`
 		#edwin-preview {
 			background: @edwin-black-30;
@@ -87,5 +91,5 @@ func loadCSS() {
 	`, config.RadiusSmall, config.SpacingMedium, config.FontSizeSmall,
 		config.FontSizeIcon, config.RadiusMedium, config.SpacingLarge,
 		config.FontSizeLarge, config.FontSizeMedium, config.SpotifyControlSize,
-		config.FontSizeBody))
+		config.FontSizeBody) + expressive)
 }

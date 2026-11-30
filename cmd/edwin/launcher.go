@@ -19,6 +19,8 @@ const (
 	searchDebounce        = 50 * time.Millisecond
 	showAnimationSteps    = 12
 	showAnimationInterval = 15
+	expressiveShowSteps   = 6
+	expressiveOvershoot   = 1.1
 
 	resultsHeight  = 288
 	previewHeight  = 232
@@ -186,6 +188,7 @@ func newLauncherWindow() *gtk.Window {
 	window.SetDecorated(false)
 
 	gtklayershell.InitForWindow(window)
+	gtklayershell.SetNamespace(window, "edwin")
 	gtklayershell.SetLayer(window, gtklayershell.LayerShellLayerTop)
 	gtklayershell.SetKeyboardMode(window, gtklayershell.LayerShellKeyboardModeExclusive)
 	return window
@@ -260,23 +263,28 @@ func animateShow(window *gtk.Window) {
 		} else {
 			updatePositionForHeight(window, windowHeight, false)
 		}
-		glib.TimeoutAdd(24, func() bool {
+		glib.TimeoutAdd(showStartDelay(), func() bool {
 			if sequence != launcherPosition.sequence || !window.IsVisible() {
 				return false
 			}
 			step := 0
+			expressive := config.Expressive()
+			steps := showAnimationSteps
+			if expressive {
+				steps = expressiveShowSteps
+			}
 			glib.TimeoutAdd(showAnimationInterval, func() bool {
 				if sequence != launcherPosition.sequence || !window.IsVisible() {
 					return false
 				}
 				step++
-				progress := float64(step) / showAnimationSteps
-				window.SetOpacity(progress)
+				opacity, slide := showProgress(float64(step)/float64(steps), expressive)
+				window.SetOpacity(opacity)
 				if position != "center" {
-					margin := int(float64(launcherPosition.targetMargin) * progress)
+					margin := int(float64(launcherPosition.targetMargin) * slide)
 					applyPositionMargin(window, edge, margin)
 				}
-				if step >= showAnimationSteps {
+				if step >= steps {
 					launcherPosition.animating = false
 					window.SetOpacity(1)
 					if position != "center" {
@@ -289,6 +297,29 @@ func animateShow(window *gtk.Window) {
 			return false
 		})
 	})
+}
+
+func showStartDelay() uint {
+	if config.Expressive() {
+		return 0
+	}
+	return 24
+}
+
+func showProgress(t float64, expressive bool) (opacity, slide float64) {
+	if t >= 1 {
+		return 1, 1
+	}
+	if !expressive {
+		return t, t
+	}
+	u := t - 1
+	opacity = 1 - u*u*u*u
+	if opacity > 1 {
+		opacity = 1
+	}
+	slide = 1 + (expressiveOvershoot+1)*u*u*u + expressiveOvershoot*u*u
+	return opacity, slide
 }
 
 func estimatedCollapsedHeight() int {

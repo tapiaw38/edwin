@@ -187,7 +187,7 @@ File ops: `Tab` on a file opens actions. `Add to Buffer`, `Copy Path`, `Rename..
 
 Location: `~/.config/edwin/config.yaml`
 
-Color themes: `edwin` (default), `paper`, `lilac`, `dark`, `midnight`, `light`, and `classic`.
+Color themes: `edwin` (default), `paper`, `lilac`, `shoji`, `dark`, `midnight`, `light`, and `classic`.
 
 The `edwin` preset is inspired by the butler in a tuxedo on the app icon (`cmd/edwin/assets/edwin-icon.png`). The `lilac` preset is a dark Material 3 Tonal Spot scheme generated from the seed color `#6750a4`. Preset color values:
 
@@ -200,6 +200,9 @@ The `edwin` preset is inspired by the butler in a tuxedo on the app icon (`cmd/e
 | `edwin` | `28, 25, 22` / `0.97` | `rgba(208, 193, 180, 0.2)` | `245, 215, 140` | `#fdf2d6` | `208, 193, 180` | `rgba(253, 242, 214, 0.62)` |
 | `paper` | `245, 244, 239` / `0.98` | `rgba(69, 57, 45, 0.08)` | `126, 76, 40` | `#24211d` | `190, 137, 87` | `rgba(69, 57, 45, 0.68)` |
 | `lilac` | `20, 18, 24` / `0.97` | `rgba(43, 41, 47, 0.92)` | `207, 189, 254` | `#e6e0e9` | `207, 189, 254` | `rgba(202, 196, 207, 0.65)` |
+| `shoji` | `33, 31, 38` / `0.98` | `#36343b` | `208, 188, 255` | `#e6e0e9` | `208, 188, 255` | `#cac4d0` |
+
+The `shoji` preset follows the Material 3 Expressive look of [shoji-bar-4](https://github.com/bea4dev/shoji-bar-4). It also sets `border_radius: 32`, a pill-shaped input (`input_border_radius: 999`, `input_border_width: 0`), `row_border_radius: 18`, and a Roboto font stack, and enables motion: staggered result entrance, a springy open animation, selected rows that round into pills, and state-layer hover transitions. Values set explicitly in `config.yaml` still override the preset.
 
 `theme` selects a preset. Individual color fields in `config.yaml` override that preset when specified. `selection_color` is rendered with 0.42 alpha. Every preset provides `focus_border_color`; it sets the 1px border on `#edwin-entry:focus`.
 

@@ -1,9 +1,12 @@
 package main
 
 import (
+	"strconv"
 	"sync/atomic"
 
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
+	"github.com/diamondburned/gotk4/pkg/gtk/v3"
+	"github.com/tapiaw38/edwin/internal/config"
 	"github.com/tapiaw38/edwin/internal/modules"
 )
 
@@ -11,7 +14,10 @@ const (
 	resultBatchSize   = 20
 	resultsPageSize   = 60
 	loadMoreThreshold = 480
+	staggeredRows     = 8
 )
+
+var rowEntrance bool
 
 func clearResultRows() {
 	resetShortcutBadges()
@@ -38,6 +44,7 @@ func setResults(results []modules.Result) {
 		return
 	}
 
+	rowEntrance = config.Expressive() && !resultsScroll.Visible()
 	listBox.Show()
 	resultsScroll.Show()
 
@@ -53,6 +60,9 @@ func renderNextResultChunk() bool {
 
 	for i, r := range currentResults[start:end] {
 		row := createResultRow(r, start+i)
+		if rowEntrance && start+i < staggeredRows {
+			addEntranceClass(row, start+i)
+		}
 		listBox.Add(row)
 		row.ShowAll()
 	}
@@ -62,6 +72,14 @@ func renderNextResultChunk() bool {
 		selectFirstRow()
 	}
 	return true
+}
+
+func addEntranceClass(row *gtk.ListBoxRow, index int) {
+	ctx := row.StyleContext()
+	ctx.AddClass("edwin-enter")
+	if index > 0 {
+		ctx.AddClass("edwin-enter-" + strconv.Itoa(index))
+	}
 }
 
 func selectFirstRow() {

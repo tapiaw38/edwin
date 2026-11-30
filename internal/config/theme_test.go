@@ -171,3 +171,48 @@ func TestGetCSSUsesConfiguredInnerRadius(t *testing.T) {
 		t.Fatal("window radius should still inherit border_radius")
 	}
 }
+
+func TestShojiPresetAppliesStyle(t *testing.T) {
+	previous := Current
+	t.Cleanup(func() { Current = previous })
+
+	preset, ok := ColorPresets["shoji"]
+	if !ok {
+		t.Fatal("shoji preset is not registered")
+	}
+	Current = defaultConfig
+	Current.Theme = "shoji"
+	preset.apply(&Current)
+
+	if !Expressive() {
+		t.Fatal("shoji should enable expressive styling")
+	}
+	if Current.BorderRadius != 32 || Current.InputBorderWidth != 0 {
+		t.Fatalf("shoji geometry = radius %d, input border %d", Current.BorderRadius, Current.InputBorderWidth)
+	}
+	css := GetCSS()
+	for _, want := range []string{
+		"@define-color edwin-bg rgba(33, 31, 38, 0.98);",
+		"border-radius: 32px;",
+		"border-radius: 999px;",
+		"border-radius: 18px;",
+	} {
+		if !strings.Contains(css, want) {
+			t.Fatalf("CSS is missing %q", want)
+		}
+	}
+	if !strings.Contains(ExpressiveCSS, "@keyframes edwin-row-in") {
+		t.Fatal("expressive CSS should define the row entrance animation")
+	}
+}
+
+func TestExpressiveIsOffForOtherPresets(t *testing.T) {
+	previous := Current
+	t.Cleanup(func() { Current = previous })
+
+	Current = defaultConfig
+	Current.Theme = "lilac"
+	if Expressive() {
+		t.Fatal("lilac should not enable expressive styling")
+	}
+}
