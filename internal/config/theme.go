@@ -214,15 +214,15 @@ const ExpressiveCSS = `
 		font-weight: 600;
 	}
 	#edwin-row.edwin-enter {
-		animation: edwin-row-in 360ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+		animation: edwin-row-in 220ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
 	}
-	#edwin-row.edwin-enter-1 { animation-delay: 18ms; }
-	#edwin-row.edwin-enter-2 { animation-delay: 36ms; }
-	#edwin-row.edwin-enter-3 { animation-delay: 54ms; }
-	#edwin-row.edwin-enter-4 { animation-delay: 72ms; }
-	#edwin-row.edwin-enter-5 { animation-delay: 90ms; }
-	#edwin-row.edwin-enter-6 { animation-delay: 108ms; }
-	#edwin-row.edwin-enter-7 { animation-delay: 126ms; }
+	#edwin-row.edwin-enter-1 { animation-delay: 10ms; }
+	#edwin-row.edwin-enter-2 { animation-delay: 20ms; }
+	#edwin-row.edwin-enter-3 { animation-delay: 30ms; }
+	#edwin-row.edwin-enter-4 { animation-delay: 40ms; }
+	#edwin-row.edwin-enter-5 { animation-delay: 50ms; }
+	#edwin-row.edwin-enter-6 { animation-delay: 60ms; }
+	#edwin-row.edwin-enter-7 { animation-delay: 70ms; }
 
 	#edwin-shortcut-badge {
 		background: @edwin-surface-high;

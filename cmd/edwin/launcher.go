@@ -19,8 +19,8 @@ const (
 	searchDebounce        = 50 * time.Millisecond
 	showAnimationSteps    = 12
 	showAnimationInterval = 15
-	expressiveShowSteps   = 22
-	expressiveCenterRise  = 28.0
+	expressiveShowSteps   = 12
+	expressiveCenterRise  = 18.0
 	expressiveOvershoot   = 1.1
 
 	resultsHeight  = 288
@@ -189,6 +189,7 @@ func newLauncherWindow() *gtk.Window {
 	window.SetDecorated(false)
 
 	gtklayershell.InitForWindow(window)
+	gtklayershell.SetNamespace(window, "edwin")
 	gtklayershell.SetLayer(window, gtklayershell.LayerShellLayerTop)
 	gtklayershell.SetKeyboardMode(window, gtklayershell.LayerShellKeyboardModeExclusive)
 	return window
@@ -263,7 +264,7 @@ func animateShow(window *gtk.Window) {
 		} else {
 			updatePositionForHeight(window, windowHeight, false)
 		}
-		glib.TimeoutAdd(24, func() bool {
+		glib.TimeoutAdd(showStartDelay(), func() bool {
 			if sequence != launcherPosition.sequence || !window.IsVisible() {
 				return false
 			}
@@ -300,6 +301,13 @@ func animateShow(window *gtk.Window) {
 			return false
 		})
 	})
+}
+
+func showStartDelay() uint {
+	if config.Expressive() {
+		return 0
+	}
+	return 24
 }
 
 func showProgress(t float64, expressive bool) (opacity, slide float64) {
