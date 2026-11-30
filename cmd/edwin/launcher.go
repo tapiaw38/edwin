@@ -19,6 +19,9 @@ const (
 	searchDebounce        = 50 * time.Millisecond
 	showAnimationSteps    = 12
 	showAnimationInterval = 15
+	expressiveShowSteps   = 22
+	expressiveCenterRise  = 28.0
+	expressiveOvershoot   = 1.1
 
 	resultsHeight  = 288
 	previewHeight  = 232
@@ -265,21 +268,29 @@ func animateShow(window *gtk.Window) {
 				return false
 			}
 			step := 0
+			expressive := config.Expressive()
+			steps := showAnimationSteps
+			if expressive {
+				steps = expressiveShowSteps
+			}
 			glib.TimeoutAdd(showAnimationInterval, func() bool {
 				if sequence != launcherPosition.sequence || !window.IsVisible() {
 					return false
 				}
 				step++
-				progress := float64(step) / showAnimationSteps
-				window.SetOpacity(progress)
+				opacity, slide := showProgress(float64(step)/float64(steps), expressive)
+				window.SetOpacity(opacity)
 				if position != "center" {
-					margin := int(float64(launcherPosition.targetMargin) * progress)
+					margin := int(float64(launcherPosition.targetMargin) * slide)
+					applyPositionMargin(window, edge, margin)
+				} else if expressive {
+					margin := launcherPosition.targetMargin + int(expressiveCenterRise*(1-slide))
 					applyPositionMargin(window, edge, margin)
 				}
-				if step >= showAnimationSteps {
+				if step >= steps {
 					launcherPosition.animating = false
 					window.SetOpacity(1)
-					if position != "center" {
+					if position != "center" || expressive {
 						applyPositionMargin(window, edge, launcherPosition.targetMargin)
 					}
 					return false
@@ -289,6 +300,22 @@ func animateShow(window *gtk.Window) {
 			return false
 		})
 	})
+}
+
+func showProgress(t float64, expressive bool) (opacity, slide float64) {
+	if t >= 1 {
+		return 1, 1
+	}
+	if !expressive {
+		return t, t
+	}
+	u := t - 1
+	opacity = 1 - u*u*u*u
+	if opacity > 1 {
+		opacity = 1
+	}
+	slide = 1 + (expressiveOvershoot+1)*u*u*u + expressiveOvershoot*u*u
+	return opacity, slide
 }
 
 func estimatedCollapsedHeight() int {

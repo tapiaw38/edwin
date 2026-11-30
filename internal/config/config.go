@@ -103,13 +103,7 @@ func Load() error {
 	loaded := defaultConfig
 	if preset, ok := ColorPresets[probe.Theme]; ok {
 		loaded.Theme = probe.Theme
-		loaded.BackgroundColor = preset.BackgroundColor
-		loaded.BackgroundAlpha = preset.BackgroundAlpha
-		loaded.TextColor = preset.TextColor
-		loaded.SelectionColor = preset.SelectionColor
-		loaded.FocusBorderColor = preset.FocusBorderColor
-		loaded.EntryBackground = preset.EntryBackground
-		loaded.DescColor = preset.DescColor
+		preset.apply(&loaded)
 	}
 
 	if err := yaml.Unmarshal(data, &loaded); err != nil {
