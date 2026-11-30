@@ -6,9 +6,16 @@ This project follows [Semantic Versioning](https://semver.org/) and the [Keep a 
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
 ### Added
 
 - `shoji` theme: Material 3 Expressive styling inspired by shoji-bar-4, with staggered result entrance, springy open animation, pill-shaped selection, and hover transitions.
+- The launcher's layer surface uses the `edwin` namespace, so compositors can target it with layer rules.
+
+### Fixed
+
+- Avoid a panic when an app icon cannot be resolved.
 
 ## [0.10.0] - 2026-11-11
 
