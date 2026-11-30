@@ -19,8 +19,7 @@ const (
 	searchDebounce        = 50 * time.Millisecond
 	showAnimationSteps    = 12
 	showAnimationInterval = 15
-	expressiveShowSteps   = 12
-	expressiveCenterRise  = 18.0
+	expressiveShowSteps   = 6
 	expressiveOvershoot   = 1.1
 
 	resultsHeight  = 288
@@ -284,14 +283,11 @@ func animateShow(window *gtk.Window) {
 				if position != "center" {
 					margin := int(float64(launcherPosition.targetMargin) * slide)
 					applyPositionMargin(window, edge, margin)
-				} else if expressive {
-					margin := launcherPosition.targetMargin + int(expressiveCenterRise*(1-slide))
-					applyPositionMargin(window, edge, margin)
 				}
 				if step >= steps {
 					launcherPosition.animating = false
 					window.SetOpacity(1)
-					if position != "center" || expressive {
+					if position != "center" {
 						applyPositionMargin(window, edge, launcherPosition.targetMargin)
 					}
 					return false
