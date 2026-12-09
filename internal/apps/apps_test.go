@@ -5,7 +5,42 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
+
+func TestLaunchReapsExitedApp(t *testing.T) {
+	pidFile := filepath.Join(t.TempDir(), "pid")
+	app := App{ExecArgs: []string{"/bin/sh", "-c", `printf '%s\n' "$$" > "$1"`, "sh", pidFile}}
+	if err := Launch(app); err != nil {
+		t.Fatal(err)
+	}
+
+	var pid string
+	for deadline := time.Now().Add(3 * time.Second); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
+		if pid == "" {
+			data, err := os.ReadFile(pidFile)
+			if os.IsNotExist(err) {
+				continue
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			pid = strings.TrimSpace(string(data))
+			if pid == "" {
+				continue
+			}
+		}
+		if _, err := os.Stat(filepath.Join("/proc", pid)); os.IsNotExist(err) {
+			return
+		} else if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if pid == "" {
+		t.Fatal("launched app did not report its PID")
+	}
+	t.Fatalf("launched app PID %s was not reaped", pid)
+}
 
 func TestApplicationDirsUsesXDGDataDirs(t *testing.T) {
 	t.Setenv("HOME", "/home/test")

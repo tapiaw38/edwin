@@ -6,6 +6,12 @@ This project follows [Semantic Versioning](https://semver.org/) and the [Keep a 
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-08
+
+### Fixed
+
+- Reap launched apps when they exit so they do not accumulate as zombie processes.
+
 ## [0.11.0] - 2026-11-30
 
 ### Added
